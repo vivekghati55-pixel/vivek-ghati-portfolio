@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,10 +28,60 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState("about");
 
   const RESUME_URL = "/manus-storage/Vivek_G_Ghati_Data_Scientist_Resume_d9e1cde4.pdf";
   const GITHUB_URL = "https://github.com/vivekghati55-pixel";
   const EMAIL_ADDRESS = "vivekghati55@gmail.com";
+
+  const sectionSteps = [
+    { id: "about", label: "Focus" },
+    { id: "skills", label: "Stack" },
+    { id: "projects", label: "Work" },
+    { id: "education", label: "Study" },
+    { id: "contact", label: "Connect" },
+  ];
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0);
+
+      const sections = Array.from(document.querySelectorAll<HTMLElement>("section[id]"));
+      const nearestSection = sections.reduce(
+        (closest, section) => {
+          const distance = Math.abs(section.getBoundingClientRect().top - window.innerHeight * 0.34);
+          return distance < closest.distance ? { id: section.id, distance } : closest;
+        },
+        { id: "about", distance: Number.POSITIVE_INFINITY },
+      );
+      setActiveSection(nearestSection.id);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntry = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visibleEntry?.target.id) {
+          visibleEntry.target.classList.add("is-visible");
+        }
+      },
+      { rootMargin: "-18% 0px -58% 0px", threshold: [0.1, 0.25, 0.5] },
+    );
+
+    document.querySelectorAll("section[id]").forEach((section) => observer.observe(section));
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, []);
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +99,21 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#F4F0EA] text-[#171A18] flex flex-col font-sans selection:bg-[#C7F36B] selection:text-[#171A18]">
+      <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
+      <aside className="story-rail hidden xl:flex" aria-label="Portfolio sections">
+        <span className="story-rail__line" aria-hidden="true" />
+        {sectionSteps.map((step, index) => (
+          <a
+            key={step.id}
+            href={`#${step.id}`}
+            className={`story-rail__item ${activeSection === step.id ? "is-active" : ""}`}
+            aria-label={`Go to ${step.label}`}
+          >
+            <span className="story-rail__number">0{index + 1}</span>
+            <span className="story-rail__label">{step.label}</span>
+          </a>
+        ))}
+      </aside>
       {/* Editorial Navigation */}
       <header className="sticky top-0 z-50 bg-[#F4F0EA]/90 backdrop-blur-md border-b border-[#D8D0C5]">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
@@ -229,7 +294,7 @@ export default function Home() {
         </section>
 
         {/* About / Career Focus Section */}
-        <section id="about" className="py-24 border-b border-[#D8D0C5]">
+        <section id="about" className="reveal-section py-24 border-b border-[#D8D0C5]">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl">
               <span className="text-xs font-mono uppercase tracking-widest text-[#677268] block mb-3">01 / Career Objective</span>
@@ -286,7 +351,7 @@ export default function Home() {
         </section>
 
         {/* Technical Skills Section */}
-        <section id="skills" className="py-24 bg-[#EBE5DC]/50 border-b border-[#D8D0C5]">
+        <section id="skills" className="reveal-section py-24 bg-[#EBE5DC]/50 border-b border-[#D8D0C5]">
           <div className="container mx-auto px-4">
             <div className="max-w-xl mb-16">
               <span className="text-xs font-mono uppercase tracking-widest text-[#677268] block mb-3">02 / Capabilities</span>
@@ -396,7 +461,7 @@ export default function Home() {
         </section>
 
         {/* Projects Section */}
-        <section id="projects" className="py-24 border-b border-[#D8D0C5]">
+        <section id="projects" className="reveal-section py-24 border-b border-[#D8D0C5]">
           <div className="container mx-auto px-4">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
               <div>
@@ -531,7 +596,7 @@ export default function Home() {
         </section>
 
         {/* Education Section */}
-        <section id="education" className="py-24 bg-[#EBE5DC]/50 border-b border-[#D8D0C5]">
+        <section id="education" className="reveal-section py-24 bg-[#EBE5DC]/50 border-b border-[#D8D0C5]">
           <div className="container mx-auto px-4">
             <div className="max-w-xl mb-16">
               <span className="text-xs font-mono uppercase tracking-widest text-[#677268] block mb-3">04 / Academic Background</span>
@@ -588,7 +653,7 @@ export default function Home() {
         </section>
 
         {/* Contact Section */}
-        <section id="contact" className="py-24">
+        <section id="contact" className="reveal-section py-24">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               <div className="lg:col-span-5 space-y-6">

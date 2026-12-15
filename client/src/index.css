@@ -75,3 +75,104 @@
     }
   }
 }
+
+@layer utilities {
+  .scroll-progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 70;
+    height: 3px;
+    background: var(--color-lime-signal);
+    box-shadow: 0 0 18px rgba(199, 243, 107, 0.65);
+    transition: width 120ms linear;
+  }
+
+  .story-rail {
+    position: fixed;
+    z-index: 40;
+    top: 50%;
+    right: 2.25rem;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.7rem;
+  }
+
+  .story-rail__line {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.2rem;
+    bottom: 0.7rem;
+    width: 1px;
+    background: #d8d0c5;
+  }
+
+  .story-rail__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.22rem 0.38rem 0.22rem 0.55rem;
+    color: #9aa199;
+    background: rgba(244, 240, 234, 0.78);
+    backdrop-filter: blur(8px);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: color 180ms ease, transform 180ms ease;
+  }
+
+  .story-rail__item::after {
+    content: "";
+    position: relative;
+    z-index: 1;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: 1px solid #9aa199;
+    background: #f4f0ea;
+    transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  .story-rail__number {
+    opacity: 0.7;
+  }
+
+  .story-rail__item:hover,
+  .story-rail__item.is-active {
+    color: #171a18;
+    transform: translateX(-0.15rem);
+  }
+
+  .story-rail__item.is-active::after {
+    border-color: #171a18;
+    background: #c7f36b;
+    transform: scale(1.35);
+  }
+
+  .reveal-section {
+    scroll-margin-top: 6rem;
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition: opacity 650ms cubic-bezier(0.23, 1, 0.32, 1), transform 650ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .reveal-section.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section,
+  .story-rail__item,
+  .story-rail__item::after,
+  .scroll-progress {
+    transition: none;
+  }
+
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+  }
+}
